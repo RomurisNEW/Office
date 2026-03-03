@@ -70,4 +70,89 @@ public class Service {
             System.out.println(e);
         }
     }
+
+
+    public static void moveAnnToHr() {
+        try (Connection con = DriverManager.getConnection("jdbc:h2:.\\Office")) {
+            PreparedStatement pst = con.prepareStatement(
+                    "select ID from EMPLOYEE where NAME like ?"
+            );
+            pst.setString(1, "Ann%");
+            ResultSet rs = pst.executeQuery();
+
+            int count = 0;
+            int id = -1;
+
+            while (rs.next()) {
+                id = rs.getInt("ID");
+                count++;
+            }
+
+            if (count == 1) {
+                PreparedStatement update = con.prepareStatement(
+                        "update EMPLOYEE set DepartmentID = (select ID from DEPARTMENT where NAME = ?)" +
+                                "where ID = ?"
+                );
+
+                update.setString(1, "HR");
+                update.setInt(2, id);
+                update.executeUpdate();
+
+                System.out.println("Сотрудник с началом имени Ann переведен в отдел HR");
+            } else if (count == 0) {
+                System.out.println("Сотрудников с началом имени Ann не обнаружено");
+            } else System.out.println("Сотрудников с началом имени Ann больше 1, их: " + count);
+
+        } catch (SQLException e) {
+            System.out.println(e);
+        }
+    }
+
+    public static void fixNameToUpper() {
+        try (Connection con = DriverManager.getConnection("jdbc:h2:.\\Office")) {
+            Statement stm = con.createStatement(
+                    ResultSet.TYPE_SCROLL_INSENSITIVE,
+                    ResultSet.CONCUR_UPDATABLE
+            );
+
+            ResultSet rs = stm.executeQuery("select ID, NAME from EMPLOYEE");
+            int fixedCount = 0;
+
+            while (rs.next()) {
+                String name = rs.getString("NAME");
+                if (Character.isLowerCase(name.charAt(0))) {
+                    name = Character.toUpperCase(name.charAt(0)) + name.substring(1);
+
+                    rs.updateString("NAME", name);
+                    rs.updateRow();
+
+                    fixedCount++;
+                }
+            }
+            System.out.println("Исправлено имен: " + fixedCount);
+
+
+        } catch (SQLException e) {
+            System.out.println(e);
+        }
+    }
+
+    public static void countEmployeeWithIT(){
+        try (Connection con = DriverManager.getConnection("jdbc:h2:.\\Office")){
+            PreparedStatement pst = con.prepareStatement(
+                    "select count(*) from EMPLOYEE where DepartmentID = (select ID from DEPARTMENT where NAME = ?)"
+            );
+
+            pst.setString(1, "IT");
+            ResultSet rs = pst.executeQuery();
+
+            if(rs.next()){
+                int countIt = rs.getInt(1);
+                System.out.println("Сотрудников в отделе IT " + countIt);
+            }
+
+        } catch (SQLException e) {
+            System.out.println(e);
+        }
+    }
 }
