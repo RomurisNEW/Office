@@ -365,3 +365,46 @@ Syntax error in SQL statement "1004[*]"; SQL statement:
 org.h2.jdbc.JdbcSQLSyntaxErrorException: Синтаксическая ошибка в выражении SQL "SELECT COUNT(*) FROM EMPLOYEE WHERE DEPARTMENTID = (SELECT ID FROM DEPARTMENT WHERE NAME = ?[*]"; ожидалось "[, ::, AT, FORMAT, *, /, %, +, -, ||, ~, !~, NOT, LIKE, ILIKE, REGEXP, IS, IN, BETWEEN, AND, _LOCAL_AND_GLOBAL_, OR, GROUP, HAVING, WINDOW, QUALIFY, UNION, EXCEPT, MINUS, INTERSECT, ORDER, OFFSET, FETCH, LIMIT, SAMPLE_SIZE, FOR, [, ::, AT, FORMAT, *, /, %, +, -, ||, ~, !~, NOT, LIKE, ILIKE, REGEXP, IS, IN, BETWEEN, AND, OR, ,, )"
 Syntax error in SQL statement "SELECT COUNT(*) FROM EMPLOYEE WHERE DEPARTMENTID = (SELECT ID FROM DEPARTMENT WHERE NAME = ?[*]"; expected "[, ::, AT, FORMAT, *, /, %, +, -, ||, ~, !~, NOT, LIKE, ILIKE, REGEXP, IS, IN, BETWEEN, AND, _LOCAL_AND_GLOBAL_, OR, GROUP, HAVING, WINDOW, QUALIFY, UNION, EXCEPT, MINUS, INTERSECT, ORDER, OFFSET, FETCH, LIMIT, SAMPLE_SIZE, FOR, [, ::, AT, FORMAT, *, /, %, +, -, ||, ~, !~, NOT, LIKE, ILIKE, REGEXP, IS, IN, BETWEEN, AND, OR, ,, )"; SQL statement:
 select count(*) from EMPLOYEE where DepartmentID = (select ID from DEPARTMENT where NAME = ? [42001-200]
+2026-03-03 19:22:32 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLNonTransientException: Набор записей не является обновляемым. Запрос должен выбирать все поля уникального ключа. Только одна таблица может быть выбрана.
+The result set is not updatable. The query must select all columns from a unique key. Only one table may be selected. [90127-200]
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:505)
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:429)
+	at org.h2.message.DbException.get(DbException.java:205)
+	at org.h2.message.DbException.get(DbException.java:181)
+	at org.h2.message.DbException.get(DbException.java:170)
+	at org.h2.jdbc.JdbcResultSet.getUpdatableRow(JdbcResultSet.java:3130)
+	at org.h2.jdbc.JdbcResultSet.updateRow(JdbcResultSet.java:3039)
+	at office.Service.fixNameToUpper(Service.java:127)
+	at office.Option$7.action(Option.java:94)
+	at office.Office.main(Office.java:15)
+2026-03-03 19:32:21 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLDataException: Недопустимое значение "0" для параметра "columnIndex"
+Invalid value "0" for parameter "columnIndex" [90008-200]
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:590)
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:429)
+	at org.h2.message.DbException.get(DbException.java:205)
+	at org.h2.message.DbException.getInvalidValueException(DbException.java:280)
+	at org.h2.jdbc.JdbcResultSet.checkColumnIndex(JdbcResultSet.java:3212)
+	at org.h2.jdbc.JdbcResultSet.get(JdbcResultSet.java:3251)
+	at org.h2.jdbc.JdbcResultSet.getInt(JdbcResultSet.java:334)
+	at office.Service.countEmployeeWithIT(Service.java:149)
+	at office.Option$7.action(Option.java:96)
+	at office.Office.main(Office.java:15)
+2026-03-03 19:32:53 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLDataException: Недопустимое значение "0" для параметра "columnIndex"
+Invalid value "0" for parameter "columnIndex" [90008-200]
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:590)
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:429)
+	at org.h2.message.DbException.get(DbException.java:205)
+	at org.h2.message.DbException.getInvalidValueException(DbException.java:280)
+	at org.h2.jdbc.JdbcResultSet.checkColumnIndex(JdbcResultSet.java:3212)
+	at org.h2.jdbc.JdbcResultSet.get(JdbcResultSet.java:3251)
+	at org.h2.jdbc.JdbcResultSet.getInt(JdbcResultSet.java:334)
+	at office.Service.countEmployeeWithIT(Service.java:149)
+	at office.Option$7.action(Option.java:96)
+	at office.Office.main(Office.java:15)
+2026-03-03 19:38:58 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Таблица "EMPLOYEEWHERE" не найдена
+Table "EMPLOYEEWHERE" not found; SQL statement:
+select count(*) from EMPLOYEEwhere DepartmentID = (select ID from DEPARTMENT where NAME = ?) [42102-200]
