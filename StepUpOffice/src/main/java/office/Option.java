@@ -6,6 +6,7 @@ import java.util.Scanner;
 import static office.Service.*;
 
 public enum Option {
+
     AddEmployee {
         String getText() {
             return this.ordinal() + ".Добавить сотрудника";

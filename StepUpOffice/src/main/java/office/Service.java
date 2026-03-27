@@ -4,24 +4,30 @@ import java.sql.*;
 
 public class Service {
 
+    public static String DB_URL = "jdbc:h2:.\\Office";
+
     public static void createDB() {
-        try (Connection con = DriverManager.getConnection("jdbc:h2:.\\Office")) {
+        try (Connection con = DriverManager.getConnection(DB_URL)) {
             Statement stm = con.createStatement();
-            stm.executeUpdate("DROP TABLE Department IF EXISTS");
-            stm.executeUpdate("CREATE TABLE Department(ID INT PRIMARY KEY, NAME VARCHAR(255))");
-            stm.executeUpdate("INSERT INTO Department VALUES(1,'Accounting')");
-            stm.executeUpdate("INSERT INTO Department VALUES(2,'IT')");
-            stm.executeUpdate("INSERT INTO Department VALUES(3,'HR')");
+            stm.executeUpdate("DROP TABLE DEPARTMENT IF EXISTS");
+            stm.executeUpdate("CREATE TABLE DEPARTMENT(ID INT PRIMARY KEY, NAME VARCHAR(255))");
+            stm.executeUpdate("INSERT INTO DEPARTMENT VALUES(1,'Accounting')");
+            stm.executeUpdate("INSERT INTO DEPARTMENT VALUES(2,'IT')");
+            stm.executeUpdate("INSERT INTO DEPARTMENT VALUES(3,'HR')");
 
-            stm.executeUpdate("DROP TABLE Employee IF EXISTS");
-            stm.executeUpdate("CREATE TABLE Employee(ID INT PRIMARY KEY, NAME VARCHAR(255), DepartmentID INT)");
-            stm.executeUpdate("INSERT INTO Employee VALUES(1,'Pete',1)");
-            stm.executeUpdate("INSERT INTO Employee VALUES(2,'Ann',1)");
+            stm.executeUpdate("DROP TABLE EMPLOYEE IF EXISTS");
+            stm.executeUpdate("CREATE TABLE EMPLOYEE(" +
+                    "ID INT PRIMARY KEY, " +
+                    "NAME VARCHAR(255), " +
+                    "DEPARTMENTID INT," +
+                    "FOREIGN KEY (DEPARTMENTID) REFERENCES DEPARTMENT(ID) on delete cascade)");
+            stm.executeUpdate("INSERT INTO EMPLOYEE VALUES(1,'Pete',1)");
+            stm.executeUpdate("INSERT INTO EMPLOYEE VALUES(2,'Ann',1)");
 
-            stm.executeUpdate("INSERT INTO Employee VALUES(3,'Liz',2)");
-            stm.executeUpdate("INSERT INTO Employee VALUES(4,'Tom',2)");
+            stm.executeUpdate("INSERT INTO EMPLOYEE VALUES(3,'Liz',2)");
+            stm.executeUpdate("INSERT INTO EMPLOYEE VALUES(4,'Tom',2)");
 
-            stm.executeUpdate("INSERT INTO Employee VALUES(5,'Todd',3)");
+            stm.executeUpdate("INSERT INTO EMPLOYEE VALUES(5,'Todd',3)");
 
         } catch (SQLException e) {
             System.out.println(e);
@@ -29,8 +35,8 @@ public class Service {
     }
 
     public static void addDepartment(Department d) {
-        try (Connection con = DriverManager.getConnection("jdbc:h2:.\\Office")) {
-            PreparedStatement stm = con.prepareStatement("INSERT INTO Department VALUES(?,?)");
+        try (Connection con = DriverManager.getConnection(DB_URL)) {
+            PreparedStatement stm = con.prepareStatement("INSERT INTO DEPARTMENT VALUES(?,?)");
             stm.setInt(1, d.departmentID);
             stm.setString(2, d.getName());
             stm.executeUpdate();
@@ -40,8 +46,8 @@ public class Service {
     }
 
     public static void removeDepartment(Department d) {
-        try (Connection con = DriverManager.getConnection("jdbc:h2:.\\Office")) {
-            PreparedStatement stm = con.prepareStatement("DELETE FROM Department WHERE ID=?");
+        try (Connection con = DriverManager.getConnection(DB_URL)) {
+            PreparedStatement stm = con.prepareStatement("DELETE FROM DEPARTMENT WHERE ID=?");
             stm.setInt(1, d.departmentID);
             stm.executeUpdate();
         } catch (Exception e) {
@@ -50,8 +56,8 @@ public class Service {
     }
 
     public static void addEmployee(Employee empl) {
-        try (Connection con = DriverManager.getConnection("jdbc:h2:.\\Office")) {
-            PreparedStatement stm = con.prepareStatement("INSERT INTO Employee VALUES(?,?,?)");
+        try (Connection con = DriverManager.getConnection(DB_URL)) {
+            PreparedStatement stm = con.prepareStatement("INSERT INTO EMPLOYEE VALUES(?,?,?)");
             stm.setInt(1, empl.getEmployeeId());
             stm.setString(2, empl.getName());
             stm.setInt(3, empl.getDepartmentId());
@@ -62,8 +68,8 @@ public class Service {
     }
 
     public static void removeEmployee(Employee empl) {
-        try (Connection con = DriverManager.getConnection("jdbc:h2:.\\Office")) {
-            PreparedStatement stm = con.prepareStatement("DELETE FROM Employee WHERE ID=?");
+        try (Connection con = DriverManager.getConnection(DB_URL)) {
+            PreparedStatement stm = con.prepareStatement("DELETE FROM EMPLOYEE WHERE ID=?");
             stm.setInt(1, empl.getEmployeeId());
             stm.executeUpdate();
         } catch (Exception e) {
@@ -73,7 +79,7 @@ public class Service {
 
 
     public static void moveAnnToHr() {
-        try (Connection con = DriverManager.getConnection("jdbc:h2:.\\Office")) {
+        try (Connection con = DriverManager.getConnection(DB_URL)) {
             PreparedStatement pst = con.prepareStatement(
                     "select ID from EMPLOYEE where NAME like ?"
             );
@@ -90,7 +96,7 @@ public class Service {
 
             if (count == 1) {
                 PreparedStatement update = con.prepareStatement(
-                        "update EMPLOYEE set DepartmentID = (select ID from DEPARTMENT where NAME = ?) where ID = ?"
+                        "update EMPLOYEE set DEPARTMENTID = (select ID from DEPARTMENT where NAME = ?) where ID = ?"
                 );
                 update.setString(1, "HR");
                 update.setInt(2, id);
@@ -108,7 +114,7 @@ public class Service {
     }
 
     public static void fixNameToUpper() {
-        try (Connection con = DriverManager.getConnection("jdbc:h2:.\\\\Office")) {
+        try (Connection con = DriverManager.getConnection(DB_URL)) {
             Statement stm = con.createStatement(
                     ResultSet.TYPE_SCROLL_INSENSITIVE,
                     ResultSet.CONCUR_UPDATABLE
@@ -136,9 +142,9 @@ public class Service {
     }
 
     public static void countEmployeeWithIT() {
-        try (Connection con = DriverManager.getConnection("jdbc:h2:.\\\\Office")) {
+        try (Connection con = DriverManager.getConnection(DB_URL)) {
             PreparedStatement pst = con.prepareStatement(
-                    "select count(*) from EMPLOYEE where DepartmentID = (select ID from DEPARTMENT where NAME = ?)"
+                    "select count(*) from EMPLOYEE where DEPARTMENTID = (select ID from DEPARTMENT where NAME = ?)"
             );
 
             pst.setString(1, "IT");
@@ -155,9 +161,9 @@ public class Service {
     }
 
     public static void testDeleteDepartment(int depId){
-        try (Connection con = DriverManager.getConnection("jdbc:h2:.\\\\Office")){
+        try (Connection con = DriverManager.getConnection(DB_URL)){
             PreparedStatement ps = con.prepareStatement(
-                    "select count(*) from EMPLOYEE where DepartmentID = ?"
+                    "select count(*) from EMPLOYEE where DEPARTMENTID = ?"
             );
 
             ps.setInt(1, depId);
