@@ -136,7 +136,7 @@ public class Service {
     }
 
     public static void countEmployeeWithIT() {
-        try (Connection con = DriverManager.getConnection("jdbc:h2:.\\\\Office")){
+        try (Connection con = DriverManager.getConnection("jdbc:h2:.\\\\Office")) {
             PreparedStatement pst = con.prepareStatement(
                     "select count(*) from EMPLOYEE where DepartmentID = (select ID from DEPARTMENT where NAME = ?)"
             );
@@ -144,13 +144,40 @@ public class Service {
             pst.setString(1, "IT");
             ResultSet rs = pst.executeQuery();
 
-            if(rs.next()){
+            if (rs.next()) {
                 int countIt = rs.getInt(1);
                 System.out.println("Сотрудников в отделе IT: " + countIt);
             }
 
-        } catch (SQLException e){
+        } catch (SQLException e) {
             System.out.println(e);
+        }
+    }
+
+    public static void testDeleteDepartment(int depId){
+        try (Connection con = DriverManager.getConnection("jdbc:h2:.\\\\Office")){
+            PreparedStatement ps = con.prepareStatement(
+                    "select count(*) from EMPLOYEE where DepartmentID = ?"
+            );
+
+            ps.setInt(1, depId);
+
+            ResultSet rs = ps.executeQuery();
+
+            if(rs.next()){
+                int count = rs.getInt(1);
+
+                if(count == 0){
+                    System.out.println("Требование выполняется. Сотрудники удалены.");
+                    System.out.println("");
+                } else {
+                    System.out.println("Требование не выполняется. Найдено сотрудников: " + count);
+                    System.out.println("");
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
         }
     }
 }

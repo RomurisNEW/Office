@@ -54,7 +54,9 @@ public enum Option {
             System.out.println("Введите его id:");
             int id=sc.nextInt();
             Service.removeDepartment(new Department(id,""));
+            testDeleteDepartment(id);
         }
+
     },
     CLEAR_DB {
         String getText() {
